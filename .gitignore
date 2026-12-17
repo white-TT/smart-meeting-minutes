@@ -1,0 +1,9 @@
+/config.local.json
+/models/
+/.venv/
+__pycache__/
+*.pyc
+
+# 本地实施计划与各阶段验收记录
+/meeting-minutes-plan.md
+/docs/*-acceptance.md

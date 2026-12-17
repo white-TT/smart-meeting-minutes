@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会议纪要 · 交互原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#20362f;font:16px/1.65 "DM Sans","Microsoft YaHei",sans-serif}header,main{max-width:1080px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c7d3cc;gap:12px;flex-wrap:wrap}header strong{letter-spacing:.08em}main{padding-top:42px}h1{font-size:clamp(28px,5vw,46px);line-height:1.2;margin:10px 0 26px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:20px 0 4px}p{margin:8px 0 14px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}section,aside{background:white;border:1px solid #d5ded8;border-radius:14px;padding:24px;align-self:start}label{display:block}input,select,textarea,button{font:inherit}input,textarea,select{max-width:100%;border:1px solid #9aaea2;border-radius:6px;padding:6px 10px}input,textarea{width:100%;margin:4px 0 16px}button{border:0;border-radius:6px;background:#196149;color:white;padding:8px 15px;margin:5px 6px 0 0;cursor:pointer}button.ref{background:#e2ece6;color:#214c3d;padding:2px 8px}small{color:#52695e}.line{padding:9px 0;border-bottom:1px solid #e1e6e1}.line:focus{background:#fff3c5}.status{color:#7e411f}#feedback{min-height:26px}textarea{height:180px}@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding-top:18px}}
+.stage{background:#202633;color:white;border-radius:16px;padding:20px}.stage h2{color:white}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{background:#313a4b;padding:22px 10px 12px;text-align:center;border-radius:10px;overflow-wrap:anywhere}.avatar{display:block;width:56px;height:56px;position:relative;border-radius:50%;margin:0 auto 12px;background:#455772;overflow:hidden}.avatar:before,.avatar:after{content:"";position:absolute;background:#d1d9e6;border-radius:50%;left:50%;transform:translateX(-50%)}.avatar:before{top:9px;width:18px;height:18px}.avatar:after{top:31px;width:36px;height:30px}.tile small{color:#d3dfed;display:block}.bar{border-top:1px solid #536071;margin-top:18px;padding-top:12px}.bar button{background:#41516a}.bar button[data-action=live]{background:#1956ab}.micprompt{padding:12px;margin-top:12px;background:#343e50}
+</style>
+<header><strong>会议纪要</strong><label>查看页面 <select id="nav"></select></label></header>
+<main><small>交互原型 · 示例数据</small><h1 id="title"></h1><div id="screen"></div><p id="feedback" role="status"></p></main>
+<script>
+const pages={create:'主持人 · 创建会议',join:'成员 · 加入会议',lobby:'主持人 · 参会界面',member:'成员 · 参会界面',live:'主持人 · 记录中',watch:'成员 · 记录中',closing:'确认最后一段',generating:'生成纪要',done:'会议纪要',partial:'转写中断',failed:'生成失败',left:'已离开会议'};
+const lines=['建议周三上线，能赶上这波活动。','周三来不及。我们就定周五上线。','小李周四前完成回归测试。','发布通知也要准备一下，负责人和时间下次再定。'];
+const $=id=>document.getElementById(id);
+const esc=value=>value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let host='小张',guest='小陈',topic='版本发布评审',role='host',partial=false,timer;
+const button=(caption,act)=>'<button data-action="'+act+'">'+caption+'</button>';
+const ref=n=>'<button class="ref" aria-label="查看原文 '+n+'" data-ref="'+n+'">'+n+'</button>';
+function transcript(count){return lines.slice(0,count).map((v,i)=>'<div class="line" tabindex="-1" id="seg'+(i+1)+'"><small>0'+(i+1)+'</small>　'+v+'</div>').join('')}
+function grid(body,side){return '<div class="grid"><section>'+body+'</section><aside>'+side+'</aside></div>'}
+function copyText(){return [topic||'版本发布评审',partial?'基于部分转写':'','2026-12-16 09:00–09:15（UTC+8）','参与人（2 人）：'+host+'、'+guest,'讨论要点','上线日期从周三调整为周五［01、02］','决策事项','周五上线［02］','行动项','完成回归测试｜小李｜周四前［03］',partial?'':'准备发布通知｜待确认｜待确认［04］'].filter(Boolean).join('\n')}
+const microphones={host:false,guest:false};
+const allowed={host:false,guest:false};
+let asking=false;
+function tile(name,who){
+ return '<div class="tile"><span class="avatar" aria-hidden="true"></span>'+esc(name)+'<small>'+(who==='host'?'主持人 · ':'')+(microphones[who]?'麦克风已开启':'已静音')+'</small></div>';
+}
+function show(page){
+ clearTimeout(timer);$('nav').value=page;$('feedback').textContent='';$('title').textContent=pages[page];let html='';
+ 
+ if(page==='create'||page==='join'){
+  const create=page==='create';html='<section><form id="entry"><label>我的昵称<input id="nick" required autocomplete="off"></label>'+(create?'<label>会议主题（选填）<input id="subject" placeholder="例如：版本发布评审"></label>':'<p>加入 '+esc(topic||'未命名会议')+'</p>')+'<button>'+ (create?'创建会议':'加入会议')+'</button></form></section>';
+ }else if(['lobby','member','live','watch'].includes(page)){
+  const running=page==='live'||page==='watch',isHost=page==='live'||page==='lobby';
+  role=isHost?'host':'guest';
+  const toolbar=button(microphones[role]?'静音':'开启麦克风','mic')+(isHost?(running?button('结束会议','closing'):button('开始记录','live'))+button('查看入会入口','join'):button('离开会议','left'));
+  const prompt=asking?'<div class="micprompt">模拟麦克风授权'+button('允许','allowMic')+button('暂不允许','denyMic')+'</div>':'';
+  const stage='<div class="stage"><h2>'+esc(topic||'未命名会议')+'</h2><p>当前在会 2 人 · '+(running?'记录中　00:12':'未记录')+'</p><div class="tiles">'+tile(host,'host')+tile(guest,'guest')+'</div><div class="bar">'+toolbar+'</div>'+prompt+'</div>';
+  html=running?grid(stage,'<h2>实时转写</h2>'+transcript(2)+'<p><small>识别中</small>　小李周四前……</p>'):stage;
+ }else if(page==='closing'||page==='generating'){
+  html=grid('<h2>'+(page==='closing'?'正在确认最后一段':'正在生成纪要')+'</h2><p>录音已结束</p>', '<h2>转写原文</h2>'+transcript(page==='closing'||partial?3:4));
+  timer=setTimeout(()=>show(page==='closing'?'generating':'done'),1800);
+ }else if(page==='partial'||page==='failed'){
+  html=grid('<h2>'+(page==='partial'?'转写可能不完整':'生成失败，转写已保留')+'</h2>'+ (page==='partial'?button('使用已有文字生成','usePartial')+button('重新开始','new'):button('重新生成','generating')),transcript(partial||page==='partial'?3:4));
+ }else if(page==='done'){
+  html=grid('<h2>'+esc(topic||'版本发布评审')+'</h2>'+(partial?'<p class="status">基于部分转写</p>':'')+'<small>2026-12-16　09:00–09:15（UTC+8）</small><p>参与人（2 人）：'+esc(host)+'、'+esc(guest)+'</p><h3>讨论要点 · 上线日期</h3>上线日期从周三调整为周五。'+ref('01')+ref('02')+'<h3>决策事项</h3>周五上线。'+ref('02')+'<h3>行动项</h3>完成回归测试｜小李｜周四前 '+ref('03')+(partial?'':'<p>准备发布通知｜待确认｜待确认 '+ref('04')+'</p>')+'<hr>'+button('复制全文','copy')+(role==='host'?button('开始新会议','new'):button('退出','left'))+'<div id="fallback"></div>','<h2>转写原文</h2>'+transcript(partial?3:4));
+ }else{html='<section>已离开本场会议。'+button('返回入会入口','join')+'</section>'}
+ $('screen').innerHTML=html;
+ if($('entry'))$('entry').onsubmit=e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('feedback').textContent='请填写参会昵称';$('nick').focus();return}if(page==='create'){host=name;topic=$('subject').value.trim();role='host';partial=false;show('lobby')}else{guest=name;role='guest';show('member')}};
+}
+$('screen').onclick=async e=>{const btn=e.target.closest('button');if(!btn)return;if(btn.dataset.ref){$('seg'+Number(btn.dataset.ref)).focus();return}const act=btn.dataset.action;if(!act)return;const page=$('nav').value;
+ if(act==='mic'){if(microphones[role]||allowed[role])microphones[role]=!microphones[role];else asking=true;show(page);return}
+ if(act==='allowMic'||act==='denyMic'){asking=false;allowed[role]=microphones[role]=act==='allowMic';show(page);if(!allowed[role])$('feedback').textContent='未能开麦，仍可收听会议。可再次点击开启麦克风。';return}
+ asking=false;if(act==='live'&&role!=='host')return;if(act==='closing'){microphones.host=false;microphones.guest=false}if(act==='left')microphones.guest=false;
+ if(act==='new'){if(confirm('请先复制需要保留的结果。开始新会议？')){partial=false;show('create')}return}if(act==='usePartial'){partial=true;show('generating');return}if(act==='copy'){const value=copyText();try{await navigator.clipboard.writeText(value);$('feedback').textContent='已复制'}catch{$('fallback').innerHTML='<label>请手动复制下方全文<textarea readonly></textarea></label>';const field=$('fallback').querySelector('textarea');field.value=value;field.select()}return}show(act)};
+for(const [key,value] of Object.entries(pages))$('nav').add(new Option(value,key));
+$('nav').onchange=e=>{const page=e.target.value;asking=false;partial=false;role=['join','member','watch','left'].includes(page)?'guest':'host';show(page)};
+show('create');
+</script></html>

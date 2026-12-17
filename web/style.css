@@ -1,0 +1,34 @@
+:root { font: 16px/1.55 "Microsoft YaHei", sans-serif; color: #203237; background: #edf2f1; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #1f363a; color: white; padding: 18px max(20px, calc((100% - 1080px) / 2)); font-weight: bold; }
+header small { margin-left: 12px; color: #c3d8d7; font-weight: normal; }
+main { margin: auto; padding: 24px 20px; max-width: 1120px; }
+h1 { font-size: 32px; margin: 0 0 16px; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+section { background: white; padding: 22px; border: 1px solid #cedad8; border-radius: 14px; min-width: 0; }
+#entry { max-width: 470px; margin: 32px auto 0; }
+.layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+label { display: block; }
+input, textarea, button { font: inherit; }
+input, textarea { width: 100%; padding: 8px; border: 1px solid #9aafad; border-radius: 6px; margin: 4px 0 12px; }
+button { background: #1d654f; border: 0; border-radius: 7px; padding: 8px 14px; color: white; cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+#roster { display: grid; grid-template-columns: repeat(auto-fit,minmax(115px,1fr)); gap: 8px; padding: 0; list-style: none; }
+#roster li { padding: 12px; background: #e8efee; border-radius: 9px; text-align: center; overflow-wrap: anywhere; }
+.avatar { display: block; border-radius: 50%; background: #c8ded8; width: 38px; height: 38px; line-height: 38px; margin: 0 auto 6px; }
+.toolbar { margin: 16px 0; }
+#transcript { padding: 0; list-style: none; }
+#transcript li { padding: 9px 0; border-bottom: 1px solid #dbe5e1; }
+#transcript li:focus { outline: 2px solid #1d654f; }
+.draft { color: #635442; }
+.ref { margin-left: 6px; padding: 1px 6px; background: #dceae5; color: #164e3b; }
+#manual-copy { min-height: 150px; }
+.minutes-table-wrap { overflow-x: auto; }
+#minutes-content table { width: 100%; border-collapse: collapse; }
+#minutes-content th, #minutes-content td { border: 1px solid #dbe5e1; padding: 8px; text-align: left; }
+#minutes-content th { background: #e8efee; white-space: nowrap; }
+#minutes-content h4 { margin-bottom: 0.25rem; }
+#minutes-content ul { padding-inline-start: 1.5rem; }
+#minutes-content li + li { margin-top: 0.3rem; }
+@media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }

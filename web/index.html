@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>智能会议纪要</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>智能会议纪要 <small id="mode"></small></header>
+  <main>
+    <section id="entry">
+      <h1 id="entry-title">创建会议</h1>
+      <form id="entry-form">
+        <label>参会昵称<input name="nickname" maxlength="40" required></label>
+        <label id="topic-field">会议主题（选填）<input name="topic" maxlength="100"></label>
+        <button id="enter">创建会议</button>
+      </form>
+    </section>
+    <div id="room" hidden>
+      <h1 id="title"></h1>
+      <div class="layout">
+        <section>
+          <h2 id="phase"></h2>
+          <p id="online"></p>
+          <ul id="roster"></ul>
+          <div class="toolbar">
+            <label>入会链接<input id="invite" readonly></label>
+            <button id="mic" hidden>开启麦克风</button>
+            <button id="listen" hidden>收听会议语音</button>
+            <button id="start" hidden>开始记录</button>
+            <button id="end" hidden>结束会议</button>
+            <button id="leave" hidden>离开会议</button>
+            <a href="/" id="new-room" hidden>创建新会议</a>
+          </div>
+          <p id="mic-status" role="status"></p>
+          <p id="voice-status" role="status"></p>
+          <p id="minutes-status" role="status"></p>
+          <button id="minutes-retry" hidden>重新生成纪要</button>
+          <div id="minutes" hidden>
+            <div id="minutes-content"></div>
+            <button id="copy">复制 Markdown</button>
+            <textarea id="manual-copy" readonly hidden aria-label="纪要全文"></textarea>
+          </div>
+        </section>
+        <section aria-label="转写">
+          <h2>实时转写</h2>
+          <p id="empty-transcript">主持人开始记录后显示转写</p>
+          <p id="audio-status" role="status"></p>
+          <ol id="transcript"></ol>
+        </section>
+      </div>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
